@@ -1,10 +1,12 @@
 package com.geoquiz.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.geoquiz.application.quiz.dto.QuizDto;
 import com.geoquiz.application.quiz.dto.QuizStartedDto;
 import com.geoquiz.application.quiz.dto.ScoreDto;
 import com.geoquiz.application.quiz.usecase.AnswerQuestionUseCase;
 import com.geoquiz.application.quiz.usecase.GetQuizResultUseCase;
+import com.geoquiz.application.quiz.usecase.GetQuizUseCase;
 import com.geoquiz.application.quiz.usecase.StartQuizUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -38,6 +41,9 @@ class QuizControllerTest {
 
     @MockitoBean
     private AnswerQuestionUseCase answerQuestionUseCase;
+
+    @MockitoBean
+    private GetQuizUseCase getQuizUseCase;
 
     @MockitoBean
     private GetQuizResultUseCase getQuizResultUseCase;
@@ -87,6 +93,17 @@ class QuizControllerTest {
                         .content(objectMapper.writeValueAsString(new AnswerRequest("Paris"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void shouldGetQuiz() throws Exception {
+        when(getQuizUseCase.execute(quizId))
+                .thenReturn(new QuizDto(quizId, List.of(), false));
+
+        mockMvc.perform(get("/api/quizzes/{quizId}", quizId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(quizId))
+                .andExpect(jsonPath("$.complete").value(false));
     }
 
     @Test
