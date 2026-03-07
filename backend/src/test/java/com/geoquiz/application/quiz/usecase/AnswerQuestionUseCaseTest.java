@@ -52,9 +52,10 @@ class AnswerQuestionUseCaseTest {
         String questionId = quiz.getQuestions().get(0).getId().value().toString();
         String correctAnswer = quiz.getQuestions().get(0).getCorrectAnswer();
 
-        answerUseCase.execute(started.quizId(), questionId, correctAnswer);
+        boolean result = answerUseCase.execute(started.quizId(), questionId, correctAnswer);
 
         assertThat(quiz.getQuestions().get(0).isAnswered()).isTrue();
+        assertThat(result).isTrue();
     }
 
     @Test

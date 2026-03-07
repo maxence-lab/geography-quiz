@@ -1,5 +1,6 @@
 package com.geoquiz.application.quiz.usecase;
 
+import com.geoquiz.domain.quiz.model.QuizQuestion;
 import com.geoquiz.domain.quiz.repository.QuizRepository;
 import com.geoquiz.domain.quiz.valueobject.QuizAnswer;
 import com.geoquiz.domain.quiz.valueobject.QuizId;
@@ -17,15 +18,18 @@ public class AnswerQuestionUseCase {
         this.quizRepository = quizRepository;
     }
 
-    public void execute(String quizId, String questionId, String answer) {
+    public boolean execute(String quizId, String questionId, String answer) {
+        var qId = new QuizQuestionId(UUID.fromString(questionId));
         var quiz = quizRepository.findById(new QuizId(UUID.fromString(quizId)))
                 .orElseThrow(() -> new IllegalArgumentException("Quiz not found: " + quizId));
 
-        quiz.answerQuestion(
-                new QuizQuestionId(UUID.fromString(questionId)),
-                new QuizAnswer(answer)
-        );
-
+        quiz.answerQuestion(qId, new QuizAnswer(answer));
         quizRepository.save(quiz);
+
+        return quiz.getQuestions().stream()
+                .filter(q -> q.getId().equals(qId))
+                .findFirst()
+                .map(QuizQuestion::isCorrect)
+                .orElseThrow();
     }
 }

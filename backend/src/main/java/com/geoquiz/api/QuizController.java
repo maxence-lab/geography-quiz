@@ -1,5 +1,6 @@
 package com.geoquiz.api;
 
+import com.geoquiz.application.quiz.dto.AnswerResultDto;
 import com.geoquiz.application.quiz.dto.QuizDto;
 import com.geoquiz.application.quiz.dto.QuizStartedDto;
 import com.geoquiz.application.quiz.dto.ScoreDto;
@@ -47,11 +48,11 @@ public class QuizController {
     }
 
     @PostMapping("/{quizId}/questions/{questionId}/answer")
-    public ResponseEntity<Void> answerQuestion(@PathVariable String quizId,
-                                               @PathVariable String questionId,
-                                               @RequestBody AnswerRequest request) {
-        answerQuestionUseCase.execute(quizId, questionId, request.answer());
-        return ResponseEntity.noContent().build();
+    public AnswerResultDto answerQuestion(@PathVariable String quizId,
+                                          @PathVariable String questionId,
+                                          @RequestBody AnswerRequest request) {
+        boolean correct = answerQuestionUseCase.execute(quizId, questionId, request.answer());
+        return new AnswerResultDto(correct);
     }
 
     @GetMapping("/{quizId}/result")

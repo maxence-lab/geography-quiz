@@ -10,7 +10,6 @@ import com.geoquiz.domain.quiz.valueobject.QuizId;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,14 +41,14 @@ public class GetQuizUseCase {
 
         List<String> choices = new ArrayList<>(q.getDistractors());
         choices.add(q.getCorrectAnswer());
-        Collections.shuffle(choices);
+        choices.sort(String::compareTo);
 
         return new QuizQuestionDto(
                 q.getId().value().toString(),
                 q.getTargetCountryCode().value(),
                 country.getName().value(),
                 q.getType().name(),
-                Collections.unmodifiableList(choices),
+                List.copyOf(choices),
                 q.isAnswered(),
                 q.isAnswered() ? q.isCorrect() : null
         );

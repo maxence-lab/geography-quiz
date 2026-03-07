@@ -31,3 +31,7 @@ export interface StartQuizRequest {
   difficulty: string;
   questionCount: number;
 }
+
+export interface AnswerResult {
+  correct: boolean;
+}

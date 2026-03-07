@@ -128,15 +128,20 @@ export class QuizPlayComponent implements OnInit {
     if (!q || !this.selectedAnswer()) return;
     this.submitting.set(true);
     this.quizService.answerQuestion(this.quiz()!.id, q.id, this.selectedAnswer()).subscribe({
-      next: () => this.refreshQuiz(),
-      error: () => this.submitting.set(false)
-    });
-  }
-
-  private refreshQuiz(): void {
-    const quizId = this.quiz()!.id;
-    this.quizService.getQuiz(quizId).subscribe({
-      next: (quiz) => { this.quiz.set(quiz); this.submitting.set(false); },
+      next: (result) => {
+        this.quiz.update(quiz => {
+          if (!quiz) return quiz;
+          return {
+            ...quiz,
+            questions: quiz.questions.map((question, i) =>
+              i === this.currentIndex()
+                ? { ...question, answered: true, correct: result.correct }
+                : question
+            )
+          };
+        });
+        this.submitting.set(false);
+      },
       error: () => this.submitting.set(false)
     });
   }

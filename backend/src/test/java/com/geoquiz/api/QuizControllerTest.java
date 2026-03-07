@@ -76,11 +76,14 @@ class QuizControllerTest {
     }
 
     @Test
-    void shouldAnswerQuestionAndReturn204() throws Exception {
+    void shouldAnswerQuestionAndReturnResult() throws Exception {
+        when(answerQuestionUseCase.execute(quizId, questionId, "Paris")).thenReturn(true);
+
         mockMvc.perform(post("/api/quizzes/{quizId}/questions/{questionId}/answer", quizId, questionId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new AnswerRequest("Paris"))))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.correct").value(true));
     }
 
     @Test

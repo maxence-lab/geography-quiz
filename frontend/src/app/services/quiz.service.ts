@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Quiz, QuizStarted, Score, StartQuizRequest } from '../models/quiz.model';
+import { AnswerResult, Quiz, QuizStarted, Score, StartQuizRequest } from '../models/quiz.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
@@ -16,8 +16,8 @@ export class QuizService {
     return this.http.get<Quiz>(`${this.base}/${quizId}`);
   }
 
-  answerQuestion(quizId: string, questionId: string, answer: string): Observable<void> {
-    return this.http.post<void>(
+  answerQuestion(quizId: string, questionId: string, answer: string): Observable<AnswerResult> {
+    return this.http.post<AnswerResult>(
       `${this.base}/${quizId}/questions/${questionId}/answer`,
       { answer }
     );
