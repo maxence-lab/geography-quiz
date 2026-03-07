@@ -50,7 +50,8 @@ public class GetQuizUseCase {
                 country.getName().value(),
                 q.getType().name(),
                 Collections.unmodifiableList(choices),
-                q.isAnswered()
+                q.isAnswered(),
+                q.isAnswered() ? q.isCorrect() : null
         );
     }
 }

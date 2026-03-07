@@ -5,6 +5,7 @@ export interface QuizQuestion {
   type: string;
   choices: string[];
   answered: boolean;
+  correct: boolean | null;
 }
 
 export interface Quiz {

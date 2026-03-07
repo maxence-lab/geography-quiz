@@ -8,5 +8,6 @@ public record QuizQuestionDto(
         String targetCountryName,
         String type,
         List<String> choices,
-        boolean answered
+        boolean answered,
+        Boolean correct
 ) {}
